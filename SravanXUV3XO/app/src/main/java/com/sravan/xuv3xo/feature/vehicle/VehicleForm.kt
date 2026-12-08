@@ -9,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -67,6 +68,10 @@ fun VehicleForm(
             onClick = { onSave(VehicleInput(registration, date, odometer)) },
             enabled = !saveState.saving,
             modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            ),
         ) { Text(if (saveState.saving) "Saving…" else "Save profile") }
         if (onCancel != null) {
             TextButton(onClick = onCancel, enabled = !saveState.saving) { Text("Cancel") }

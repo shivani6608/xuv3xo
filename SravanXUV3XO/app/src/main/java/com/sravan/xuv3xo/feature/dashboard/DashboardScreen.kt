@@ -22,7 +22,7 @@ fun DashboardScreen(vehicle: Vehicle, onEdit: () -> Unit) {
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("YOUR GARAGE", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+        Text("YOUR GARAGE", color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelLarge)
         Text("${vehicle.make} ${vehicle.model}", style = MaterialTheme.typography.headlineMedium)
         Text("${vehicle.variant} · ${vehicle.fuelType} · ${vehicle.transmission} · ${vehicle.color}")
         vehicle.registrationNumber?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
