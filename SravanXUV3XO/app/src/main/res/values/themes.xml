@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Xuv3xo" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#171315</item>
+        <item name="android:navigationBarColor">#171315</item>
+    </style>
+</resources>
