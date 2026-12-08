@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -22,10 +23,20 @@ fun DashboardScreen(vehicle: Vehicle, onEdit: () -> Unit) {
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("YOUR GARAGE", color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelLarge)
-        Text("${vehicle.make} ${vehicle.model}", style = MaterialTheme.typography.headlineMedium)
-        Text("${vehicle.variant} · ${vehicle.fuelType} · ${vehicle.transmission} · ${vehicle.color}")
-        vehicle.registrationNumber?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            ),
+        ) {
+            Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("YOUR GARAGE", style = MaterialTheme.typography.labelLarge)
+                Text("${vehicle.make} ${vehicle.model}", style = MaterialTheme.typography.headlineMedium)
+                Text("${vehicle.variant} · ${vehicle.fuelType} · ${vehicle.transmission} · ${vehicle.color}")
+                vehicle.registrationNumber?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
+            }
+        }
         DashboardCard("Odometer", "${vehicle.currentOdometer} km")
         DashboardCard("Last measured mileage", "No fuel records yet")
         DashboardCard("Monthly expenses", "Expense tracking is not available yet")

@@ -46,7 +46,11 @@ fun VehicleForm(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(if (vehicle == null) "Set up your garage" else "Edit vehicle profile", style = MaterialTheme.typography.headlineMedium)
+        Text(
+            if (vehicle == null) "Set up your garage" else "Edit vehicle profile",
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.headlineMedium,
+        )
         Text("Mahindra XUV 3XO · REVX A", style = MaterialTheme.typography.titleLarge)
         Text("Petrol · Manual · Tango Red")
         Text("Your information stays on this device. Enter your current odometer; the other details are optional.")
