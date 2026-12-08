@@ -18,6 +18,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.sravan.xuv3xo.feature.dashboard.DashboardScreen
+import com.sravan.xuv3xo.feature.fuel.FuelForm
+import com.sravan.xuv3xo.feature.fuel.FuelScreen
+import com.sravan.xuv3xo.feature.fuel.FuelState
+import com.sravan.xuv3xo.feature.fuel.FuelViewModel
 import com.sravan.xuv3xo.feature.vehicle.ProfileState
 import com.sravan.xuv3xo.feature.vehicle.VehicleForm
 import com.sravan.xuv3xo.feature.vehicle.VehicleViewModel
@@ -36,12 +40,47 @@ fun GarageApp(viewModel: VehicleViewModel = hiltViewModel()) {
                     VehicleForm(null, saveState, onSave = { viewModel.save(it, null) {} })
                 } else {
                     val navController = rememberNavController()
+                    val fuelViewModel: FuelViewModel = hiltViewModel()
+                    val fuelState by fuelViewModel.state.collectAsStateWithLifecycle()
+                    val fuelOperation by fuelViewModel.operation.collectAsStateWithLifecycle()
                     NavHost(navController = navController, startDestination = "home") {
                         composable("home") {
-                            DashboardScreen(vehicle, onEdit = {
+                            DashboardScreen(vehicle, fuelState, onFuel = {
+                                fuelViewModel.clearError()
+                                navController.navigate("fuel")
+                            }, onEdit = {
                                 viewModel.clearError()
                                 navController.navigate("profile")
                             })
+                        }
+                        composable("fuel") {
+                            FuelScreen(
+                                state = fuelState,
+                                operation = fuelOperation,
+                                onAdd = { fuelViewModel.clearError(); navController.navigate("fuel/add") },
+                                onEdit = { fuelViewModel.clearError(); navController.navigate("fuel/edit/${it.id}") },
+                                onDelete = { fuelViewModel.delete(it) {} },
+                                onBack = { navController.popBackStack() },
+                            )
+                        }
+                        composable("fuel/add") {
+                            FuelForm(null, fuelOperation, onSave = {
+                                fuelViewModel.save(it, null) { navController.popBackStack() }
+                            }, onCancel = { navController.popBackStack() })
+                        }
+                        composable("fuel/edit/{id}") { backStackEntry ->
+                            val entries = (fuelState as? FuelState.Ready)?.entries
+                            val entry = entries?.find { it.id == backStackEntry.arguments?.getString("id") }
+                            if (entry == null) {
+                                Text(
+                                    if (fuelState is FuelState.Loading) "Loading fuel record…" else "Fuel entry is unavailable. Go back and try again.",
+                                    modifier = Modifier.padding(24.dp),
+                                )
+                            } else {
+                                FuelForm(entry, fuelOperation, onSave = {
+                                    fuelViewModel.save(it, entry) { navController.popBackStack() }
+                                }, onCancel = { navController.popBackStack() })
+                            }
                         }
                         composable("profile") {
                             VehicleForm(vehicle, saveState, onSave = { input ->

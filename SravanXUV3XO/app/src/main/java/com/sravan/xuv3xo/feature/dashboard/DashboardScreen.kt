@@ -16,9 +16,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.sravan.xuv3xo.domain.model.Vehicle
+import com.sravan.xuv3xo.feature.fuel.FuelState
+import com.sravan.xuv3xo.feature.fuel.mileage
+import com.sravan.xuv3xo.feature.fuel.rupees
+import java.time.YearMonth
+import java.time.ZoneOffset
 
 @Composable
-fun DashboardScreen(vehicle: Vehicle, onEdit: () -> Unit) {
+fun DashboardScreen(vehicle: Vehicle, fuelState: FuelState, onFuel: () -> Unit, onEdit: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -37,10 +42,25 @@ fun DashboardScreen(vehicle: Vehicle, onEdit: () -> Unit) {
                 vehicle.registrationNumber?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
             }
         }
-        DashboardCard("Odometer", "${vehicle.currentOdometer} km")
-        DashboardCard("Last measured mileage", "No fuel records yet")
+        val ready = fuelState as? FuelState.Ready
+        val odometer = maxOf(vehicle.currentOdometer, ready?.latestOdometer ?: vehicle.currentOdometer)
+        DashboardCard("Odometer", "$odometer km")
+        DashboardCard("Last measured mileage", when (fuelState) {
+            FuelState.Loading -> "Loading…"
+            is FuelState.Error -> "Unable to load fuel records"
+            is FuelState.Ready -> fuelState.measurements.lastOrNull()?.let { mileage(it.kmPerLitre) } ?: "Not enough full tanks"
+        })
+        DashboardCard("Fuel this month", when (fuelState) {
+            FuelState.Loading -> "Loading…"
+            is FuelState.Error -> "Unable to load fuel records"
+            is FuelState.Ready -> {
+                val month = fuelState.months.firstOrNull { it.month == YearMonth.now(ZoneOffset.UTC) }
+                month?.let { "₹${rupees(it.totalPaise)}" } ?: "No fuel recorded this month"
+            }
+        })
         DashboardCard("Monthly expenses", "Expense tracking is not available yet")
         DashboardCard("Maintenance and reminders", "Maintenance tracking is not available yet")
+        OutlinedButton(onClick = onFuel, modifier = Modifier.fillMaxWidth()) { Text("Fuel and mileage") }
         OutlinedButton(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text("Edit vehicle profile") }
     }
 }

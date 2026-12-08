@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Room
 import com.sravan.xuv3xo.data.local.AppDatabase
 import com.sravan.xuv3xo.data.repository.RoomVehicleRepository
+import com.sravan.xuv3xo.data.repository.RoomFuelRepository
+import com.sravan.xuv3xo.domain.repository.FuelRepository
 import com.sravan.xuv3xo.domain.repository.VehicleRepository
 import dagger.Binds
 import dagger.Module
@@ -19,7 +21,9 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun database(@ApplicationContext context: Context): AppDatabase =
-        Room.databaseBuilder(context, AppDatabase::class.java, "garage.db").build()
+        Room.databaseBuilder(context, AppDatabase::class.java, "garage.db")
+            .addMigrations(AppDatabase.MIGRATION_1_2)
+            .build()
 }
 
 @Module
@@ -28,4 +32,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun vehicleRepository(repository: RoomVehicleRepository): VehicleRepository
+
+    @Binds
+    @Singleton
+    abstract fun fuelRepository(repository: RoomFuelRepository): FuelRepository
 }
